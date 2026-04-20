@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colbeh Persian Kitchen — Allergens Summary: Saint Paul Market</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&display=swap');
+
+  :root {
+    --bg: #fafaf8;
+    --card-bg: #fff;
+    --header-bg: #1a1a1a;
+    --header-fg: #fff;
+    --accent: #e84025;
+    --green: #3aaa35;
+    --green-light: #e8f5e3;
+    --amber: #f5a623;
+    --amber-light: #fff5e0;
+    --blue: #5b8def;
+    --blue-light: #e8f0ff;
+    --border: #e5e5e0;
+    --text: #1a1a1a;
+    --text-muted: #777;
+    --row-alt: #f7f7f4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* Header */
+  .site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 3px solid var(--header-bg);
+  }
+  .site-header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .site-header h1 span { color: var(--accent); }
+  .site-header .meta {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: right;
+  }
+  .site-header .meta strong { color: var(--text); }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .badge.contains { background: var(--green); }
+  .badge.may-contain { background: var(--amber); color: #1a1a1a; }
+  .badge.removable { background: var(--blue); }
+
+  /* Table wrapper */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card-bg);
+    box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 960px;
+    font-size: 13px;
+  }
+
+  thead th {
+    background: var(--header-bg);
+    color: var(--header-fg);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    padding: 10px 6px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  thead th:first-child {
+    text-align: left;
+    padding-left: 16px;
+    min-width: 220px;
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: var(--header-bg);
+  }
+
+  /* Rotate allergen headers */
+  thead th:not(:first-child) {
+    width: 52px;
+    max-width: 52px;
+    vertical-align: bottom;
+    height: 110px;
+  }
+  thead th:not(:first-child) .rot {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+    display: block;
+    margin: 0 auto;
+  }
+
+  tbody td {
+    padding: 8px 6px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody td:first-child {
+    text-align: left;
+    padding-left: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    position: sticky;
+    left: 0;
+    background: inherit;
+    z-index: 1;
+  }
+
+  tbody tr:nth-child(even) { background: var(--row-alt); }
+  tbody tr:nth-child(even) td:first-child { background: var(--row-alt); }
+  tbody tr:nth-child(odd) td:first-child { background: var(--card-bg); }
+  tbody tr:hover { background: #f0f0ec !important; }
+  tbody tr:hover td:first-child { background: #f0f0ec !important; }
+
+  /* Cell badges */
+  td .c, td .m, td .r {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+  }
+  td .c { background: var(--green); }
+  td .m { background: var(--amber); color: #1a1a1a; }
+  td .r { background: var(--blue); }
+
+  /* Stacked indicators */
+  td .stack {
+    display: flex;
+    gap: 2px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Detail text in tree nuts column */
+  td .nuts-detail {
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    max-width: 140px;
+    text-align: left;
+    margin: 0 auto;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .sig-line {
+    border-bottom: 1px solid var(--text);
+    width: 200px;
+    display: inline-block;
+    margin-left: 8px;
+  }
+
+  @media print {
+    body { font-size: 11px; }
+    .page { padding: 0; }
+    .table-wrap { border: none; box-shadow: none; border-radius: 0; }
+    thead th:first-child, tbody td:first-child { position: static; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="site-header">
+    <h1><span>Colbeh</span> Persian Kitchen</h1>
+    <div class="meta">
+      <strong>Allergens Summary: Saint Paul Market</strong><br>
+      Reviewed by Marcin on 20-04-2026
+    </div>
+  </header>
+
+  <div class="legend">
+    <div class="legend-item"><span class="badge contains">✓</span> Contains</div>
+    <div class="legend-item"><span class="badge may-contain">M</span> May Contain</div>
+    <div class="legend-item"><span class="badge removable">R</span> Removable</div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Menu Dishes</th>
+          <th><span class="rot">Celery &amp; Celeriac</span></th>
+          <th><span class="rot">Cereals (Gluten)</span></th>
+          <th><span class="rot">Crustacean</span></th>
+          <th><span class="rot">Eggs</span></th>
+          <th><span class="rot">Fish</span></th>
+          <th><span class="rot">Lupin</span></th>
+          <th><span class="rot">Milk</span></th>
+          <th><span class="rot">Molluscs</span></th>
+          <th><span class="rot">Mustard</span></th>
+          <th><span class="rot">Peanuts</span></th>
+          <th><span class="rot">Sesame Seeds</span></th>
+          <th><span class="rot">Soya</span></th>
+          <th><span class="rot">Sulphur Dioxide</span></th>
+          <th><span class="rot">Tree Nuts</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Babaganoush -->
+        <tr>
+          <td>Babaganoush</td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td><!-- Wheat R C -->
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+        </tr>
+        <!-- Baklava Sandwich -->
+        <tr>
+          <td>Baklava Sandwich</td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td><div class="nuts-detail"><span class="m">M</span> Almonds, Brazil, Cashews, Hazelnuts, Macadamia, Pecans, Queensland, Walnut<br><span class="c">✓</span> Pistachios</div></td>
+        </tr>
+        <!-- Char-Grilled Olives -->
+        <tr>
+          <td>Char-Grilled Olives</td>
+          <td><span class="m">M</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td></td>
+        </tr>
+        <!-- Chicken Kubideh -->
+        <tr>
+          <td>Chicken Kubideh</td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+        </tr>
+        <!-- Chicken Kubideh Wrap -->
+        <tr>
+          <td>Chicken Kubideh Wrap</td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+        </tr>
+        <!-- Chilli Jujeh Kabab -->
+        <tr>
+          <td>Chilli Jujeh Kabab</td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td></td>
+        </tr>
+        <!-- Chilli Sauce -->
+        <tr>
+          <td>Chilli Sauce</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <!-- Chunky Seasoned Chips -->
+        <tr>
+          <td>Chunky Seasoned Chips</td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+        </tr>
+        <!-- Colbeh Special -->
+        <tr>
+          <td>Colbeh Special</td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+        </tr>
+        <!-- Falafel -->
+        <tr>
+          <td>Falafel</td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+        </tr>
+        <!-- Falafel Salad -->
+        <tr>
+          <td>Falafel Salad</td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+        </tr>
+        <!-- Falafel Wrap -->
+        <tr>
+          <td>Falafel Wrap</td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+        </tr>
+        <!-- Fattoush Salad -->
+        <tr>
+          <td>Fattoush Salad</td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+        </tr>
+        <!-- Garlic Mayo -->
+        <tr>
+          <td>Garlic Mayo</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+        </tr>
+        <!-- Gaymeh Rice Bowl -->
+        <tr>
+          <td>Gaymeh Rice Bowl</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <!-- Grilled Chicken Wings -->
+        <tr>
+          <td>Grilled Chicken Wings</td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+        </tr>
+        <!-- Grilled Chicken Wings with Rice & Yoghurt Dip -->
+        <tr>
+          <td>Grilled Chicken Wings w/ Rice &amp; Yoghurt</td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+        </tr>
+        <!-- Grilled Lamb with Rice & Yoghurt Dip -->
+        <tr>
+          <td>Grilled Lamb w/ Rice &amp; Yoghurt</td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <!-- Halloumi Kabab -->
+        <tr>
+          <td>Halloumi Kabab</td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+        </tr>
+        <!-- Halloumi Wrap -->
+        <tr>
+          <td>Halloumi Wrap</td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+        </tr>
+        <!-- Hummus -->
+        <tr>
+          <td>Hummus</td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+        </tr>
+        <!-- Lamb Kubideh -->
+        <tr>
+          <td>Lamb Kubideh</td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+        </tr>
+        <!-- Lamb Kubideh Wrap -->
+        <tr>
+          <td>Lamb Kubideh Wrap</td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+        </tr>
+        <!-- Mast Khiar -->
+        <tr>
+          <td>Mast Khiar</td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <!-- Mazzeh Platter -->
+        <tr>
+          <td>Mazzeh Platter</td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+        </tr>
+        <!-- Mixed Chilli Nuts -->
+        <tr>
+          <td>Mixed Chilli Nuts</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><div class="nuts-detail"><span class="c">✓</span> Almonds, Brazil, Cashews, Hazelnuts, Macadamia, Pecans, Pistachios, Queensland, Walnut</div></td>
+        </tr>
+        <!-- Naan Bread -->
+        <tr>
+          <td>Naan Bread</td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <!-- Pistachio Baklava -->
+        <tr>
+          <td>Pistachio Baklava</td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td><div class="nuts-detail"><span class="m">M</span> Almonds, Brazil, Cashews, Hazelnuts, Macadamia, Pecans, Queensland, Walnut<br><span class="c">✓</span> Pistachios</div></td>
+        </tr>
+        <!-- Pistachios -->
+        <tr>
+          <td>Pistachios</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="m">M</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><div class="nuts-detail"><span class="m">M</span> Almonds, Brazil, Cashews, Hazelnuts, Macadamia, Pecans, Queensland, Walnut<br><span class="c">✓</span> Pistachios</div></td>
+        </tr>
+        <!-- Saffron Rice -->
+        <tr>
+          <td>Saffron Rice</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <!-- Shah Platter -->
+        <tr>
+          <td>Shah Platter</td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+          <td><span class="stack"><span class="m">M</span><span class="r">R</span></span></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+          <td><span class="c">✓</span></td>
+          <td></td>
+        </tr>
+        <!-- Shirazi Salad -->
+        <tr>
+          <td>Shirazi Salad</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><span class="stack"><span class="c">✓</span><span class="r">R</span></span></td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <div>Signed by: <span class="sig-line"></span></div>
+    <div>Signature: <span class="sig-line"></span></div>
+  </div>
+
+</div>
+</body>
+</html>
